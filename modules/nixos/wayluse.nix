@@ -20,34 +20,38 @@ let
   '';
 in
 {
-  home-manager.users.${username}.systemd.user.services = {
-    wayluse = {
-      Unit = {
-        Description = "Wayluse session daemon";
-        After = [ "graphical-session-pre.target" ];
-        PartOf = [ "graphical-session.target" ];
-        Wants = [ "wayluse-mcp-proxy.service" ];
-      };
-      Service = {
-        # Use a separate control socket so the local default daemon can coexist.
-        ExecStart = "${lib.getExe package} daemon -n mcp -q --mcp ${toString mcpPort}";
-        Restart = "on-failure";
-        RestartSec = "1s";
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
+  home-manager.users.${username} = {
+    home.packages = [ package ];
 
-    # Serve preserves the tailnet Host. Forward the loopback Host that Wayluse expects.
-    wayluse-mcp-proxy = {
-      Unit = {
-        Description = "Wayluse MCP loopback proxy";
-        After = [ "wayluse.service" ];
-        PartOf = [ "wayluse.service" ];
+    systemd.user.services = {
+      wayluse = {
+        Unit = {
+          Description = "Wayluse session daemon";
+          After = [ "graphical-session-pre.target" ];
+          PartOf = [ "graphical-session.target" ];
+          Wants = [ "wayluse-mcp-proxy.service" ];
+        };
+        Service = {
+          # Use a separate control socket so the local default daemon can coexist.
+          ExecStart = "${lib.getExe package} daemon -n mcp -q --mcp ${toString mcpPort}";
+          Restart = "on-failure";
+          RestartSec = "1s";
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
       };
-      Service = {
-        ExecStart = "${lib.getExe pkgs.caddy} run --config ${proxyConfig} --adapter caddyfile";
-        Restart = "on-failure";
-        RestartSec = "1s";
+
+      # Serve preserves the tailnet Host. Forward the loopback Host that Wayluse expects.
+      wayluse-mcp-proxy = {
+        Unit = {
+          Description = "Wayluse MCP loopback proxy";
+          After = [ "wayluse.service" ];
+          PartOf = [ "wayluse.service" ];
+        };
+        Service = {
+          ExecStart = "${lib.getExe pkgs.caddy} run --config ${proxyConfig} --adapter caddyfile";
+          Restart = "on-failure";
+          RestartSec = "1s";
+        };
       };
     };
   };
