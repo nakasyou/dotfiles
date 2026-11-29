@@ -2,6 +2,7 @@
 
 let
   package = inputs.wayluse.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  cliPackage = inputs.wayluse-cli.packages.${pkgs.stdenv.hostPlatform.system}.default;
   mcpPort = 17890;
   # Configure once with tailscale serve --bg --https=443 --set-path=/mcp http://127.0.0.1:17891/mcp.
   proxyPort = 17891;
@@ -21,7 +22,7 @@ let
 in
 {
   home-manager.users.${username} = {
-    home.packages = [ package ];
+    home.packages = [ cliPackage ];
 
     systemd.user.services = {
       wayluse = {
