@@ -493,6 +493,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_8": {
+      "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-lyvlcjA/bJySrgwKiEoIYFNkDJM6aOck6/9gGRm9He4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "openai-secure-tunnel-nix": {
       "inputs": {
         "nix-darwin": [
@@ -534,7 +550,8 @@
         "openai-secure-tunnel-nix": "openai-secure-tunnel-nix",
         "shojiwm": "shojiwm",
         "twitter-api-safe-relay": "twitter-api-safe-relay",
-        "twitter-api-safe-relay-mcp": "twitter-api-safe-relay-mcp"
+        "twitter-api-safe-relay-mcp": "twitter-api-safe-relay-mcp",
+        "wayluse": "wayluse"
       }
     },
     "shojiwm": {
@@ -693,6 +710,25 @@
       "original": {
         "owner": "nakasyou",
         "repo": "twitter_api_safe_relay_mcp",
+        "type": "github"
+      }
+    },
+    "wayluse": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_8"
+      },
+      "locked": {
+        "lastModified": 1795932564,
+        "narHash": "sha256-70tI3OEvmg90nMTZVFtv9gKBlOeKxJHKOd6/gfHpsis=",
+        "owner": "nakasyou",
+        "repo": "wayluse",
+        "rev": "2a7c4bfab1f768283806c878f55fe01b0ccf80a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nakasyou",
+        "repo": "wayluse",
+        "rev": "2a7c4bfab1f768283806c878f55fe01b0ccf80a2",
         "type": "github"
       }
     }

@@ -29,6 +29,7 @@
     };
     shojiwm.url = "github:bea4dev/ShojiWM";
     dms.url = "github:AvengeMedia/DankMaterialShell";
+    wayluse.url = "github:nakasyou/wayluse/2a7c4bfab1f768283806c878f55fe01b0ccf80a2";
     local-mcp = {
       url = "github:nakasyou/local-mcp/826bba94edb1eabc1739ea1f9640f03ee4630081";
       inputs.nixpkgs.follows = "nixpkgs";
