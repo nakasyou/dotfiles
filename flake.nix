@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-desktop-apps.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-desktop-apps.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nixpkgs-proton-vpn.url = "github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";

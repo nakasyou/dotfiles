@@ -2,6 +2,7 @@
   imports = [
     ./hardware-configuration.nix
 
+    ../../modules/nixos/automatic-updates.nix
     ../../modules/nixos/base.nix
     ../../modules/nixos/boot-systemd.nix
     ../../modules/nixos/networking.nix

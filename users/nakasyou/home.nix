@@ -564,7 +564,13 @@ in
     mpvpaper
     protonVpn
     zip
-    desktopAppPkgs.brave
+    (if lib.versionAtLeast desktopAppPkgs.brave.version "1.100.62" then desktopAppPkgs.brave else desktopAppPkgs.brave.overrideAttrs {
+      version = "1.100.62";
+      src = desktopAppPkgs.fetchurl {
+        url = "https://github.com/brave/brave-browser/releases/download/v1.100.62/brave-browser_1.100.62_amd64.deb";
+        hash = "sha256-4nkzEZy96h7/5VsDF3u4OQmkFKl3YUS9LdSi6MoTcVU=";
+      };
+    })
     ardia
     gpaste
     gnomeExtensions.appindicator
