@@ -468,6 +468,7 @@ in
     desktopAppPkgs.antigravity-hub
     desktopAppPkgs.libreoffice
     (pkgs.callPackage ../../pkgs/dolphin-material.nix { })
+    (pkgs.callPackage ../../pkgs/sunbird.nix { })
     desktopAppPkgs.rpi-imager
     desktopAppPkgs.blender
     kicad
