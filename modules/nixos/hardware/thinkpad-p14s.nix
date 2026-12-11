@@ -51,6 +51,8 @@ in
         MOUSE_WHEEL_CLICK_ANGLE=60
     '';
     extraRules = ''
+      ACTION=="add|change", SUBSYSTEM=="backlight", RUN+="${pkgs.coreutils}/bin/chgrp video /sys%p/brightness", RUN+="${pkgs.coreutils}/bin/chmod g+w /sys%p/brightness"
+
       # Keep the integrated camera's USB controller out of runtime PM; it drops off the bus after s2idle resume.
       ACTION=="add", SUBSYSTEM=="pci", KERNEL=="0000:c4:00.4", ATTR{power/control}="on"
       ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="174f", ATTR{idProduct}=="11b4", TEST=="power/control", ATTR{power/control}="on"

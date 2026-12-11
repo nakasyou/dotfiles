@@ -15,6 +15,25 @@ let
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfree = true;
   };
+  vesktopLatest = desktopAppPkgs.vesktop.overrideAttrs (finalAttrs: previousAttrs: {
+    version = "1.7.2";
+    buildInputs = previousAttrs.buildInputs ++ (with desktopAppPkgs; [
+      libx11
+      libxrandr
+      libxtst
+      libxt
+    ]);
+    src = desktopAppPkgs.fetchFromGitHub {
+      owner = "Vencord";
+      repo = "Vesktop";
+      rev = "v${finalAttrs.version}";
+      hash = "sha256-BvUcoCNUj+O5Qs3V2V4hvZJI6RwcxfmwmPFNYNQXX4U=";
+    };
+    pnpmDeps = previousAttrs.pnpmDeps.overrideAttrs {
+      inherit (finalAttrs) version src;
+      outputHash = "sha256-sPc/crZsQM2CNmCiwnxWKLDNMk/Vnsaao97NrUnwdow=";
+    };
+  });
   vscodeLatest = (import inputs.nixpkgs-unstable {
     system = pkgs.stdenv.hostPlatform.system;
     config.allowUnfreePredicate = pkg: lib.getName pkg == "vscode";
@@ -58,8 +77,23 @@ let
     '';
     meta.platforms = [ "x86_64-linux" ];
   };
+  cloudflaredLatest = pkgs.stdenvNoCC.mkDerivation {
+    pname = "cloudflared";
+    version = "2026.12.0";
+    src = pkgs.fetchurl {
+      url = "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-linux-amd64";
+      hash = "sha256-Vac/QN+sm+5KO96D2Oj/k2S6NYFsSSGtypSdxPubo+8=";
+    };
+    dontUnpack = true;
+    dontBuild = true;
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 "$src" "$out/bin/cloudflared"
+      runHook postInstall
+    '';
+    meta.platforms = [ "x86_64-linux" ];
+  };
   agentBrowser = pkgs.callPackage ../../pkgs/agent-browser.nix { };
-  ardia = pkgs.callPackage ../../pkgs/ardia.nix { };
   panerelay = pkgs.callPackage ../../pkgs/panerelay.nix { };
   panerelayNativeHostManifest = ''
     {
@@ -91,11 +125,10 @@ let
     abiVersions = [ "x86_64" ];
     buildToolsVersions = [ "35.0.0" ];
     includeCmake = false;
-    includeEmulator = "if-supported";
+    includeEmulator = false;
     includeNDK = false;
-    includeSystemImages = true;
+    includeSystemImages = false;
     platformVersions = [ "35" ];
-    systemImageTypes = [ "google_apis" ];
 
     extraLicenses = [
       "android-sdk-preview-license"
@@ -117,22 +150,6 @@ let
     pango
     vulkan-loader
   ];
-  eclipsa-android-emulator = pkgs.writeShellScriptBin "eclipsa-android-emulator" ''
-    set -euo pipefail
-
-    export ANDROID_SDK_ROOT="${androidSdkRoot}"
-    export ANDROID_HOME="$ANDROID_SDK_ROOT"
-    export JAVA_HOME="${javaHome}"
-    export QT_QPA_PLATFORM="xcb"
-
-    exec steam-run \
-      "$ANDROID_SDK_ROOT/emulator/emulator" \
-      -gpu host \
-      -feature -Vulkan \
-      -no-snapshot-load \
-      -no-snapshot-save \
-      "''${@:-@Eclipsa_API35}"
-  '';
   bambu-studio-appimage = let
     pname = "bambu-studio";
     version = "02.08.02.61";
@@ -295,6 +312,7 @@ in
   ];
 
   programs.home-manager.enable = true;
+  programs.zoxide.enable = true;
   programs.codexDesktopLinux = {
     enable = true;
     linuxFeatures = [
@@ -399,6 +417,10 @@ in
 
       export PATH="$HOME/.npm-global/bin:$PATH"
 
+      if [[ $- == *i* ]]; then
+        eval "$(${pkgs.zoxide}/bin/zoxide init bash)"
+      fi
+
       alias nakasyou-nix-rebuild="sudo nixos-rebuild switch --flake path:/home/nakasyou/dotfiles#p14s"
       alias nix-update='sudo nixos-rebuild switch --flake ~/dotfiles#p14s'
       alias rpi-imager='sudo env QT_QPA_PLATFORM=wayland XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" ${pkgs.rpi-imager}/bin/rpi-imager'
@@ -444,9 +466,7 @@ in
   '';
   home.packages = with pkgs; [
     (pkgs.callPackage ../../pkgs/cua.nix { })
-    (pkgs.callPackage ../../pkgs/cua-spaces.nix { })
     (pkgs.callPackage ../../pkgs/agent-desktop.nix { })
-    (pkgs.callPackage ../../pkgs/orca-ide.nix { })
     desktopAppPkgs.t3code
     agentBrowser
     panerelay
@@ -454,7 +474,6 @@ in
     androidStudio
     androidSdk
     android-tools
-    eclipsa-android-emulator
     gcc
     gnumake
     jdk17_headless
@@ -486,7 +505,7 @@ in
     gnupg
     google-cloud-sdk
     google-cloud-sql-proxy
-    cloudflared
+    cloudflaredLatest
     duckdb
     rclone
     ffmpeg
@@ -511,7 +530,6 @@ in
     typst
     yt-dlp-nightly
     uvPatched
-    desktopAppPkgs.beeper
     desktopAppPkgs.signal-desktop
     packet
     prismlauncher
@@ -565,20 +583,19 @@ in
     mpvpaper
     protonVpn
     zip
-    (if lib.versionAtLeast desktopAppPkgs.brave.version "1.100.62" then desktopAppPkgs.brave else desktopAppPkgs.brave.overrideAttrs {
-      version = "1.100.62";
+    (if lib.versionAtLeast desktopAppPkgs.brave.version "1.101.63" then desktopAppPkgs.brave else desktopAppPkgs.brave.overrideAttrs {
+      version = "1.101.63";
       src = desktopAppPkgs.fetchurl {
-        url = "https://github.com/brave/brave-browser/releases/download/v1.100.62/brave-browser_1.100.62_amd64.deb";
-        hash = "sha256-4nkzEZy96h7/5VsDF3u4OQmkFKl3YUS9LdSi6MoTcVU=";
+        url = "https://github.com/brave/brave-browser/releases/download/v1.101.63/brave-browser_1.101.63_amd64.deb";
+        hash = "sha256-jbM7GhDiKXbR9f1fEN5DybnI3EWi3n/NJx4g5t5lA5Y=";
       };
     })
-    ardia
     gpaste
     gnomeExtensions.appindicator
     gnomeExtensions.dash-to-dock
     gnomeExtensions.blur-my-shell
     gnomeExtensions."hidden-input-method-panel"
-    desktopAppPkgs.vesktop
+    vesktopLatest
     gnome-tweaks
     vastai
     codexStandalone

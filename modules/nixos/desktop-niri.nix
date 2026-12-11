@@ -82,11 +82,6 @@ in
         xcursor-size 24
       }
 
-      // Work around PipeWire format negotiation failures in screen recorders.
-      debug {
-        force-pipewire-invalid-modifier
-      }
-
       // External monitor on top, built-in panel below. Note that Wayland/niri
       // names the HDMI connector HDMI-A-1 (GNOME's monitors.xml calls it HDMI-1).
       output "eDP-1" {
@@ -156,8 +151,8 @@ in
 
         Mod+Left  { focus-column-left; }
         Mod+Right { focus-column-right; }
-        Mod+Up    { focus-window-up; }
-        Mod+Down  { focus-window-down; }
+        Mod+Up    { focus-window-or-workspace-up; }
+        Mod+Down  { focus-window-or-workspace-down; }
 
         Mod+Shift+Left  { move-column-left; }
         Mod+Shift+Right { move-column-right; }
@@ -211,6 +206,7 @@ in
 
   xdg.portal = {
     enable = true;
+    xdgOpenUsePortal = true;
     extraPortals = with pkgs; [
       xdg-desktop-portal-gnome
       xdg-desktop-portal-gtk
