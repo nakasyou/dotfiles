@@ -20,7 +20,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     pnpm = pnpm_11;
     fetcherVersion = 3;
     hash = if stdenvNoCC.hostPlatform.isDarwin then
-      "sha256-NGHlQ3sS9XU5lHGU4fUpuB0mAQvA01runMg4vNk8dBg="
+      "sha256-0mmvEAxAYdvz/auBb+MAofIeqMgWx9APnVQplpAco6c="
     else
       "sha256-sCFeohiMYGJyZUQbMEOCWWxLfx8x2978aEYlGbWeUdc=";
   };
