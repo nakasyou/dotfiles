@@ -1,41 +1,41 @@
 # P14s automatic updates
 
-`nixos-auto-update.timer` runs daily at 04:00–04:30, or after the next boot
-when a run was missed. It copies the active generation's `/etc/nixos` source
-into `/var/lib/nixos-auto-update/checkout`, updates `nixpkgs` and
-`nixpkgs-desktop-apps`, builds the complete system, then switches to it.
-It never requests a reboot. Other inputs stay pinned.
+Flake updates and full system builds run on GitHub Actions
+(`.github/workflows/update-flake.yml`) daily at 00:00 UTC:
 
-The working repository is not modified. Each successful generation embeds its
-updated lock file, which is the starting point for the next automatic update.
-Before manually rebuilding from this repository, bring its lock file forward
-with `nix flake update nixpkgs nixpkgs-desktop-apps` to avoid reverting automatic
-package updates. Nixpkgs packaging delays still apply.
+1. Updates `nixpkgs`, `nixpkgs-desktop-apps`, `home-manager`, `nix-darwin`,
+   `moonbit-overlay`, `nix-vite-plus`, and `llm-agents`.
+2. Builds `p14s` (Linux) and `mac-mini` (macOS) and publishes signed cache
+   objects to `https://cache.nakasyou.how`.
+3. Pushes the updated `flake.lock` to `main` only after the builds and cache
+   publish succeed.
+
+On `p14s`, NixOS `system.autoUpgrade` (`nixos-upgrade.timer`) runs daily at
+04:00–04:30 (or after the next boot if missed) and switches to
+`github:nakasyou/dotfiles/main#p14s` using the prebuilt binary cache without
+rebooting or modifying the local checkout.
 
 Inspect the schedule and logs:
 
 ```sh
-systemctl list-timers nixos-auto-update.timer
-journalctl -u nixos-auto-update
+systemctl list-timers nixos-upgrade.timer
+journalctl -u nixos-upgrade
 ```
 
 Run immediately:
 
 ```sh
-sudo systemctl start nixos-auto-update
+sudo systemctl start nixos-upgrade
 ```
 
-Failures trigger a desktop notification when the user session is available;
-the journal remains available when logged out. A build failure prevents the
-switch. An activation failure can require manual inspection or rollback:
+Rollback if an activation fails:
 
 ```sh
 sudo nixos-rebuild switch --rollback
 ```
 
-Old generations are retained according to the existing 14-day garbage
-collection policy. Disable the timer while diagnosing a failed update:
+Disable the timer while diagnosing an issue:
 
 ```sh
-sudo systemctl stop nixos-auto-update.timer
+sudo systemctl stop nixos-upgrade.timer
 ```

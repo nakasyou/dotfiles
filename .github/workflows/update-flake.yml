@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: update-flake
@@ -16,6 +15,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,6 +36,7 @@ jobs:
         run: |
           nix flake update \
             nixpkgs \
+            nixpkgs-desktop-apps \
             home-manager \
             nix-darwin \
             moonbit-overlay \
@@ -53,19 +55,128 @@ jobs:
         if: steps.update.outputs.changed == 'true'
         run: nix flake show
 
-      - name: Create update pull request
+      - name: Upload updated flake.lock
         if: steps.update.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: actions-user/update-flake-lock
-          base: ${{ github.ref_name }}
-          delete-branch: true
-          author: actions-user <actions-user@users.noreply.github.com>
-          committer: actions-user <actions-user@users.noreply.github.com>
-          commit-message: 'flake.lock: update inputs'
-          title: 'flake.lock: update inputs'
-          body: |
-            Automated update of the flake inputs.
+          name: updated-flake-lock
+          path: flake.lock
+          retention-days: 1
 
-            The flake outputs were evaluated with `nix flake show` before opening this PR.
+  build-and-publish:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    name: Build & publish (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-24.04
+            cache_root: linux
+            targets: >-
+              .#nixosConfigurations.p14s.config.system.build.toplevel
+              .#nixosConfigurations.p14s.config.home-manager.users.nakasyou.home.activationPackage
+          - name: macOS
+            runner: macos-15
+            cache_root: darwin
+            targets: >-
+              .#darwinConfigurations.mac-mini.system
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download updated flake.lock
+        uses: actions/download-artifact@v4
+        with:
+          name: updated-flake-lock
+          path: .
+
+      - name: Free disk space
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          df -h /
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+            extra-substituters = https://cache.nakasyou.how
+            extra-trusted-public-keys = cache.nakasyou.how-1:BumjaqVgJE6uAuaJcoV1oeFKPEyPxZ73XNmxVskqQZM=
+
+      - name: Build
+        shell: bash
+        run: |
+          : > "$RUNNER_TEMP/nix-cache-roots"
+          for target in ${{ matrix.targets }}; do
+            build_log=$(mktemp)
+            max_attempts=5
+            for attempt in $(seq 1 "$max_attempts"); do
+              if nix build --print-build-logs --no-link "$target" 2>&1 | tee "$build_log"; then
+                break
+              fi
+              if grep -Eq 'hash mismatch in fixed-output derivation|No space left on device' "$build_log"; then
+                echo "Build failed with a non-retryable hash or disk-space error." >&2
+                exit 1
+              fi
+              if ((attempt == max_attempts)); then
+                echo "Failed to build $target after $max_attempts attempts." >&2
+                exit 1
+              fi
+              delay=$((attempt * 30))
+              echo "Build attempt $attempt/$max_attempts failed; retrying in ${delay}s." >&2
+              sleep "$delay"
+            done
+            rm -f "$build_log"
+            nix path-info "$target" >> "$RUNNER_TEMP/nix-cache-roots"
+          done
+
+      - name: Publish signed cache objects
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
+          NIX_CACHE_ROOT: ${{ matrix.cache_root }}
+        run: |
+          chmod +x scripts/publish-nix-cache.sh
+          results=()
+          while IFS= read -r result; do
+            results+=("$result")
+          done < "$RUNNER_TEMP/nix-cache-roots"
+          scripts/publish-nix-cache.sh "${results[@]}"
+
+  commit:
+    needs: [update, build-and-publish]
+    if: needs.update.outputs.changed == 'true'
+    name: Commit updated flake.lock
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download updated flake.lock
+        uses: actions/download-artifact@v4
+        with:
+          name: updated-flake-lock
+          path: .
+
+      - name: Commit and push flake.lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- flake.lock; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git add flake.lock
+          git commit -m "flake.lock: update inputs"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

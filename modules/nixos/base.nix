@@ -42,9 +42,9 @@
   ];
 
   # Block roots chaining to the compromised eMudhra intermediates.
+  # ("emSign ECC Root CA - G3" was removed upstream in nss-cacert 3.131.1.)
   security.pki.caCertificateBlacklist = [
     "Comodo AAA Services root"
-    "emSign ECC Root CA - G3"
   ];
 
   nix.gc = {

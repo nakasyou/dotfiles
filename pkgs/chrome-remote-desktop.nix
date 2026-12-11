@@ -1,12 +1,12 @@
 { pkgs }:
 let
   python = pkgs.python3.withPackages (p: with p; [ dbus-python packaging psutil pyxdg ]);
-in pkgs.stdenv.mkDerivation {
+in pkgs.stdenv.mkDerivation (finalAttrs: {
   pname = "chrome-remote-desktop";
-  version = "155.0.8059.19";
+  version = "159.0.8154.7";
   src = pkgs.fetchurl {
-    url = "https://dl.google.com/linux/direct/chrome-remote-desktop_current_amd64.deb";
-    hash = "sha256-OXAcaVGz2e3/CBQ9zK2RlGjhhmuYl8hzFB3E9muq/3I=";
+    url = "https://dl.google.com/linux/chrome-remote-desktop/deb/pool/main/c/chrome-remote-desktop/chrome-remote-desktop_${finalAttrs.version}_amd64.deb";
+    hash = "sha256-K4g1KNVgW7sMwBcxRE+DrZGdUwHv3MptVRIiXDs8R+o=";
   };
   nativeBuildInputs = with pkgs; [ dpkg autoPatchelfHook makeWrapper ];
   buildInputs = with pkgs; [
@@ -36,4 +36,4 @@ in pkgs.stdenv.mkDerivation {
     platforms = [ "x86_64-linux" ];
     license = pkgs.lib.licenses.unfree;
   };
-}
+})
