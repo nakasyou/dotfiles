@@ -210,11 +210,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797345290,
-        "narHash": "sha256-2crbLhuhaOhZkmeYhuBDYkho+2LCs8XRFBIZDUjadvk=",
+        "lastModified": 1797417168,
+        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "5c0dcb88aa651c06320a1ef3fe538c2e8ef04829",
+        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
         "type": "github"
       },
       "original": {
@@ -250,11 +250,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1797271583,
-        "narHash": "sha256-IfLOCwCogcuI7mgp1fqW171VlRI+Y9ckVpHV7dWqwVY=",
+        "lastModified": 1797369803,
+        "narHash": "sha256-S8CrTawxSbW/t21C1p0B8bk/3tyAxuB5LRylInUIPZw=",
         "owner": "moonbit-community",
         "repo": "moonbit-overlay",
-        "rev": "6165e94b2e8faab479af3a9c716529c233f7eaf3",
+        "rev": "88cda2726c1ea81889b4e31babc60f3ab2031f5e",
         "type": "github"
       },
       "original": {
@@ -320,11 +320,11 @@
     },
     "nixpkgs-desktop-apps": {
       "locked": {
-        "lastModified": 1797227151,
-        "narHash": "sha256-ngcVGdmNiR216ZvosPOuNyeOrzyBwdx9WIrsmA9M+b8=",
+        "lastModified": 1797256537,
+        "narHash": "sha256-QIzgOLs/p0uKpRZtU7d/7knPZcySQOLh6c7C5qun2bg=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "72a34294124e3cd4456561593ca31c92dfe2faa2",
+        "rev": "898d20eb25585b8c1943adfe41b3da52a14f4575",
         "type": "github"
       },
       "original": {
