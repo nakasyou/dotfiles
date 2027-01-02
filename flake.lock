@@ -210,11 +210,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798776771,
-        "narHash": "sha256-e4+iEKRHdc422ZxXpDYOyH3MiCwhgU0jB6FvkTGEX1o=",
+        "lastModified": 1798863763,
+        "narHash": "sha256-JukUc/DUTJJ02593Z3SBw0LNZasyhJydUD8ZZN0Pneo=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "0ba35a7cc90bde0fface5ade51b481387d23dcc6",
+        "rev": "049bcc2ad9094216ad73ac92ac70f1341a26f811",
         "type": "github"
       },
       "original": {
@@ -250,11 +250,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1798707870,
-        "narHash": "sha256-7bvWbJ69twWRg0Q5JbZTY6HcYzMgZN4laXOpF6/VdmA=",
+        "lastModified": 1798795758,
+        "narHash": "sha256-OF999MKErb5wUDymN6uKjt0Ft5BNtenpiRDukACeZeY=",
         "owner": "moonbit-community",
         "repo": "moonbit-overlay",
-        "rev": "3d6f07cea1be5cabe4c549aea42b7fb43ff12f5f",
+        "rev": "58c600e59a648d9ce763d6e685ce6d6763315d39",
         "type": "github"
       },
       "original": {
